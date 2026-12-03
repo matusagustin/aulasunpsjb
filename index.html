@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de cursada - UNPSJB</title>
+<style>
+  /* ===== ESTILOS (CSS): cómo se ve la página ===== */
+  :root {
+    --azul: #1b3a6b;       /* color principal: encabezado, títulos y botones (lo cambia el panel 🎨) */
+    --dorado: #b8923a;     /* acento: sede activa y filetes de cada bloque */
+    --texto: #1f2933;
+    --gris: #5f6b7a;
+    --borde: #d5dbe3;
+    --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background-color: #eceff3;   /* el fondo lo maneja el JavaScript (ver TEMA) */
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--texto);
+    line-height: 1.55;
+  }
+  :focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+  .contenedor { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+  /* ----- Barra de administración (solo se ve con sesión iniciada) ----- */
+  #barra-admin { display: none; background: #111827; color: #fff; font-size: .85rem; padding: 8px 0; }
+  body.admin #barra-admin { display: block; }
+  #barra-admin .contenedor { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #barra-admin .espacio { flex: 1; }
+  #barra-admin button {
+    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5);
+    border-radius: 3px; padding: 4px 10px; font: inherit; cursor: pointer;
+  }
+  #barra-admin button:hover { background: rgba(255,255,255,.15); }
+
+  /* ----- Encabezado ----- */
+  header { background: var(--azul); color: #fff; }
+  .cabecera { padding-top: 28px; padding-bottom: 18px; }
+  .institucion { margin: 0; font-family: var(--serif); font-size: 1.05rem; opacity: .9; }
+  header h1 {
+    margin: 2px 0 4px; font-family: var(--serif); font-weight: 600;
+    font-size: 2.1rem; line-height: 1.15; letter-spacing: .01em;
+  }
+  .lema { margin: 0; font-size: .95rem; opacity: .85; }
+
+  /* Pestañas de sede */
+  .sedes-nav { border-top: 1px solid rgba(255,255,255,.2); }
+  .sedes { display: flex; gap: 4px; overflow-x: auto; min-height: 48px; }
+  .tab {
+    background: none; border: none; border-bottom: 3px solid transparent;
+    color: rgba(255,255,255,.75); font: inherit; font-size: .95rem;
+    padding: 12px 16px; cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: #fff; }
+  .tab.activo { color: #fff; font-weight: 600; border-bottom-color: var(--dorado); }
+
+  /* ----- Estructura de la página ----- */
+  .layout { display: grid; gap: 20px; padding-top: 22px; padding-bottom: 28px; }
+  @media (min-width: 880px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+    #bloque-buscador { grid-column: 1; grid-row: 1; }
+    #bloque-novedades { grid-column: 2; grid-row: 1; }
+  }
+
+  /* Cada bloque es un panel blanco semitransparente: se lee bien sobre cualquier fondo */
+  .panel {
+    background: rgba(255,255,255,.95);
+    border: 1px solid var(--borde);
+    border-top: 3px solid var(--dorado);
+    border-radius: 2px;
+    padding: 18px 20px 20px;
+  }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 0 0 14px; color: var(--azul); }
+
+  /* ----- Novedades ----- */
+  .novedad { padding: 12px 0; border-bottom: 1px solid var(--borde); }
+  .novedad:first-of-type { padding-top: 0; }
+  .novedad:last-child { border-bottom: none; padding-bottom: 0; }
+  .novedad time { display: block; font-size: .8rem; color: var(--gris); }
+  .novedad strong { display: block; font-family: var(--serif); font-size: 1.05rem; margin: 2px 0; }
+  .novedad span { font-size: .93rem; }
+
+  /* ----- Selección: facultad, carrera y año ----- */
+  .etiqueta { font-size: .9rem; font-weight: 600; color: var(--gris); margin: 18px 0 8px; }
+  .etiqueta:first-of-type { margin-top: 0; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--borde); background: #fff; color: var(--texto);
+    padding: 8px 14px; border-radius: 3px; font: inherit; font-size: .93rem;
+    cursor: pointer; text-align: left; transition: border-color .15s, background-color .15s;
+  }
+  .chip:hover { border-color: var(--azul); }
+  .chip.activo { background: var(--azul); color: #fff; border-color: var(--azul); }
+
+  /* ----- Resultados: tabla de materias ----- */
+  #ruta { font-family: var(--serif); font-size: 1.15rem; color: var(--azul); margin: 26px 0 10px; padding-top: 18px; border-top: 1px solid var(--borde); }
+  .tabla-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th {
+    text-align: left; font-size: .85rem; font-weight: 600; color: var(--azul);
+    padding: 10px 12px; border-bottom: 2px solid var(--azul);
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--borde); vertical-align: top; font-size: .95rem; }
+  tbody tr:nth-child(even) { background: #f6f8fb; }
+  td.materia { font-weight: 600; }
+  .badge {
+    display: inline-block; font-size: .72rem; font-weight: 600; background: #fdf3d7; color: #7a5a12;
+    padding: 1px 8px; border-radius: 2px; margin-left: 6px; vertical-align: middle;
+  }
+  .vacio { color: var(--gris); margin: 4px 0 0; }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.7rem; }
+    thead { display: none; }
+    tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+    td { display: flex; gap: 10px; border: none; padding: 3px 12px; }
+    td::before { content: attr(data-label); min-width: 68px; color: var(--gris); font-weight: 400; }
+    td.materia { font-size: 1rem; padding-bottom: 6px; }
+    td.materia::before { display: none; }
+  }
+
+  /* ----- Pie ----- */
+  footer { background: var(--azul); color: rgba(255,255,255,.85); font-size: .85rem; padding: 18px 0; }
+  footer p { margin: 0; }
+  footer .inst { font-family: var(--serif); color: #fff; }
+  .link-boton {
+    background: none; border: none; color: rgba(255,255,255,.75); text-decoration: underline;
+    font: inherit; padding: 0; margin-top: 8px; cursor: pointer;
+  }
+  .link-boton:hover { color: #fff; }
+
+  /* ----- Ventana de acceso ----- */
+  dialog {
+    border: 1px solid var(--borde); border-top: 3px solid var(--dorado); border-radius: 2px;
+    padding: 20px; width: min(360px, calc(100vw - 32px)); color: var(--texto); font-family: var(--sans);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog h3 { margin: 0 0 4px; font-family: var(--serif); color: var(--azul); font-size: 1.2rem; }
+  dialog label { display: block; font-size: .85rem; color: var(--gris); margin-top: 12px; }
+  dialog input { width: 100%; padding: 9px; border: 1px solid var(--borde); border-radius: 3px; font: inherit; }
+  dialog .error { color: #b91c1c; font-size: .88rem; min-height: 1.3em; margin: 10px 0 0; }
+  dialog .fila { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  dialog button { padding: 8px 14px; border-radius: 3px; border: 1px solid var(--borde); background: #f6f8fb; font: inherit; cursor: pointer; }
+  dialog button.primario { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+  /* ----- Botones de edición (solo admin en modo edición) ----- */
+  .herramientas { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+  .herramientas:empty { display: none; }
+  #herr-novedades { margin: 0 0 12px; }
+  #herr-materias { margin: 0 0 10px; }
+  .mini {
+    border: 1px dashed var(--azul); background: #fff; color: var(--azul);
+    padding: 5px 10px; border-radius: 3px; font: inherit; font-size: .82rem; cursor: pointer;
+  }
+  .mini:hover { background: #eef2f8; }
+  .mini.peligro { border-color: #b91c1c; color: #b91c1c; }
+  .mini.peligro:hover { background: #fdecec; }
+  td.acciones { white-space: nowrap; }
+  td.acciones .mini { margin-right: 6px; }
+  @media (max-width: 640px) { td.acciones::before { display: none; } }
+  dialog textarea {
+    width: 100%; padding: 9px; border: 1px solid var(--borde); border-radius: 3px;
+    font: inherit; min-height: 80px; resize: vertical;
+  }
+
+  /* ----- Botón y panel de personalización 🎨 (solo admin) ----- */
+  #btn-tema {
+    display: none; position: fixed; right: 16px; bottom: 16px; z-index: 10;
+    width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--dorado);
+    background: var(--azul); color: #fff; font-size: 1.3rem; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  body.editando #btn-tema { display: block; }
+  #panel-tema {
+    position: fixed; right: 16px; bottom: 72px; z-index: 10;
+    width: min(320px, calc(100vw - 32px)); max-height: 75vh; overflow-y: auto;
+    background: #fff; border: 1px solid var(--borde); border-top: 3px solid var(--dorado);
+    border-radius: 2px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  }
+  #panel-tema[hidden] { display: none; }
+  #panel-tema label { display: block; font-size: .85rem; color: var(--gris); margin-top: 12px; }
+  #panel-tema input[type=text] { width: 100%; padding: 8px; border: 1px solid var(--borde); border-radius: 3px; }
+  #panel-tema input[type=color] { width: 100%; height: 38px; border: 1px solid var(--borde); border-radius: 3px; padding: 2px; }
+  #panel-tema input[type=range] { width: 100%; }
+  #panel-tema .fila { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #panel-tema button { padding: 8px 12px; border-radius: 3px; border: 1px solid var(--borde); background: #f6f8fb; cursor: pointer; font: inherit; font-size: .88rem; }
+  #panel-tema button.primario { background: var(--azul); border-color: var(--azul); color: #fff; }
+  #panel-tema .nota { font-size: .8rem; color: var(--gris); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+
+<!-- Barra de administración: aparece solo cuando el admin inició sesión -->
+<div id="barra-admin">
+  <div class="contenedor">
+    <span>Modo administración: <strong id="admin-correo"></strong></span>
+    <span class="espacio"></span>
+    <button id="btn-modo">Ver como alumno</button>
+    <button id="btn-semilla" hidden>Cargar datos iniciales</button>
+    <button id="btn-salir">Cerrar sesión</button>
+  </div>
+</div>
+
+<header>
+  <div class="contenedor cabecera">
+    <p class="institucion" id="institucion"></p>
+    <h1>Guía de cursada</h1>
+    <p class="lema">Materias, cátedras, aulas y horarios por sede</p>
+  </div>
+  <div class="sedes-nav">
+    <nav class="contenedor sedes" id="sedes" aria-label="Sedes"></nav>
+  </div>
+</header>
+
+<main class="contenedor layout">
+  <!-- Novedades de la sede elegida -->
+  <section class="panel" id="bloque-novedades">
+    <h2>Novedades</h2>
+    <div class="herramientas" id="herr-novedades"></div>
+    <div id="novedades"></div>
+  </section>
+
+  <!-- Buscador de materias: facultad → carrera → año -->
+  <section class="panel" id="bloque-buscador">
+    <h2>Consultá tu materia</h2>
+
+    <div class="etiqueta">Facultad</div>
+    <div class="grupo" id="facultades"></div>
+    <div class="herramientas" id="herr-facultades"></div>
+
+    <div class="etiqueta" id="etiqueta-carreras" hidden>Carrera</div>
+    <div class="grupo" id="carreras"></div>
+    <div class="herramientas" id="herr-carreras"></div>
+
+    <div class="etiqueta" id="etiqueta-anios" hidden>Año de cursada</div>
+    <div class="grupo" id="anios"></div>
+
+    <h3 id="ruta" hidden></h3>
+    <div class="herramientas" id="herr-materias"></div>
+    <div class="tabla-wrap" id="materias"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <p class="inst" id="pie-institucion"></p>
+    <p>Información sujeta a cambios. Ante cualquier duda, consultá en Secretaría.</p>
+    <button class="link-boton" id="btn-acceso">Acceso administración</button>
+  </div>
+</footer>
+
+<!-- Ventana de login -->
+<dialog id="dlg-login">
+  <form id="form-login">
+    <h3>Acceso administración</h3>
+    <label for="login-correo">Correo</label>
+    <input type="email" id="login-correo" autocomplete="username" required>
+    <label for="login-clave">Contraseña</label>
+    <input type="password" id="login-clave" autocomplete="current-password" required>
+    <p class="error" id="login-error"></p>
+    <div class="fila">
+      <button type="button" id="login-cancelar">Cancelar</button>
+      <button type="submit" class="primario">Ingresar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ventana para agregar o editar (novedades, facultades, carreras, materias) -->
+<dialog id="dlg-form">
+  <form id="form-edit">
+    <h3 id="form-titulo"></h3>
+    <div id="form-campos"></div>
+    <p class="error" id="form-error"></p>
+    <div class="fila">
+      <button type="button" id="form-cancelar">Cancelar</button>
+      <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Botón 🎨 y panel de diseño (solo admin) -->
+<button id="btn-tema" title="Personalizar colores y fondo" aria-label="Personalizar colores y fondo">🎨</button>
+<div id="panel-tema" hidden>
+  <strong>Diseño de la página</strong>
+
+  <label for="t-principal">Color principal (encabezado, títulos y botones)</label>
+  <input type="color" id="t-principal">
+
+  <label for="t-fondo">Color de fondo (si no hay imagen)</label>
+  <input type="color" id="t-fondo">
+
+  <label for="t-archivo">Imagen de fondo: subir desde tu dispositivo</label>
+  <input type="file" id="t-archivo" accept="image/*">
+
+  <label for="t-url">o pegar la dirección (URL) de una imagen</label>
+  <input type="text" id="t-url" placeholder="https://...">
+
+  <label for="t-oscuro">Oscurecer la imagen (para que se lea mejor)</label>
+  <input type="range" id="t-oscuro" min="0" max="0.8" step="0.05">
+
+  <div class="fila">
+    <button id="t-quitar">Quitar imagen</button>
+    <button id="t-reset">Restablecer</button>
+    <button id="t-publicar" class="primario">Publicar para todos</button>
+  </div>
+  <p class="nota">Los cambios se ven acá al instante. Los alumnos los ven recién cuando tocás "Publicar para todos".</p>
+</div>
+
+<script type="module">
+  /* =====================================================
+     CONEXIÓN CON FIREBASE
+     (la base de datos y el login del admin)
+     ===================================================== */
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  // Esta configuración no es secreta: sirve para que la página encuentre tu proyecto.
+  // Lo que protege los datos son las reglas de Firestore.
+  const firebaseConfig = {
+    apiKey: "AIzaSyDZrrt0RJhkBD1kjXXfD1HlIb5VUoiMNEU",
+    authDomain: "aulas-unpsjb.firebaseapp.com",
+    projectId: "aulas-unpsjb",
+    storageBucket: "aulas-unpsjb.firebasestorage.app",
+    messagingSenderId: "1054954729881",
+    appId: "1:1054954729881:web:dd72334125ddbeadede308"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  /* =====================================================
+     CONFIGURACIÓN GENERAL: acá cambiás los textos y el tema
+     ===================================================== */
+  const CONFIG = {
+    universidad: "Universidad Nacional de la Patagonia San Juan Bosco",
+    // TEMA por defecto (el admin puede cambiarlo y publicarlo desde el botón 🎨)
+    tema: {
+      colorPrincipal: "#1b3a6b",
+      colorFondo: "#eceff3",
+      imagenFondo: "",
+      oscurecer: 0.35
+    }
+  };
+
+  /* =====================================================
+     DATOS INICIALES
+     Se usan para la "carga de datos iniciales" y como respaldo si la
+     base de datos todavía está vacía. Facultades y carreras salen de
+     documentos públicos de la UNPSJB y la CONEAU; la cantidad de años
+     de cada carrera es aproximada. Las materias, cátedras, aulas y
+     horarios los va a cargar el admin.
+     ===================================================== */
+
+  // Crea la lista de años vacía: crearAnios(5) → 1° a 5° año
+  function crearAnios(cantidad) {
+    const lista = [];
+    for (let i = 1; i <= cantidad; i++) lista.push({ anio: i, materias: [] });
+    return lista;
+  }
+  function carrera(nombre, cantidadAnios) {
+    return { nombre: nombre, anios: crearAnios(cantidadAnios) };
+  }
+
+  // ----- SEDE COMODORO RIVADAVIA -----
+  const FACULTADES_COMODORO = [
+      {
+        nombre: "Facultad de Ingeniería",
+        carreras: [
+          carrera("Ingeniería Civil (orient. Construcciones)", 5),
+          carrera("Ingeniería Electrónica", 5),
+          carrera("Ingeniería Industrial", 5),
+          carrera("Ingeniería en Petróleo", 5),
+          carrera("Ingeniería Química", 5),
+          carrera("Licenciatura en Informática", 5),
+          carrera("Analista Programador Universitario", 3)
+        ]
+      },
+      {
+        nombre: "Facultad de Ciencias Naturales y Ciencias de la Salud",
+        carreras: [
+          carrera("Medicina", 6),
+          carrera("Enfermería", 3),
+          carrera("Licenciatura en Enfermería", 5),
+          carrera("Farmacia", 5),
+          carrera("Bioquímica", 5),
+          carrera("Geología", 5),
+          carrera("Licenciatura en Ciencias Biológicas", 5),
+          carrera("Profesorado en Ciencias Biológicas", 4),
+          carrera("Profesorado en Química", 4),
+          carrera("Técnico Universitario en Química", 3)
+        ]
+      },
+      {
+        nombre: "Facultad de Humanidades y Ciencias Sociales",
+        carreras: [
+          carrera("Licenciatura en Historia", 5),
+          carrera("Profesorado en Historia", 4),
+          carrera("Licenciatura en Geografía", 5),
+          carrera("Profesorado y Licenciatura en Ciencias de la Educación", 5)
+        ]
+      },
+      {
+        nombre: "Facultad de Ciencias Económicas",
+        carreras: [
+          carrera("Contador Público", 5),
+          carrera("Licenciatura en Administración", 4)
+        ]
+      },
+      {
+        nombre: "Facultad de Ciencias Jurídicas",
+        carreras: [
+          carrera("Abogacía", 5)
+        ]
+      }
+  ];
+
+  // ----- SEDE TRELEW (datos parciales, a confirmar) -----
+  const FACULTADES_TRELEW = [
+    { nombre: "Facultad de Ingeniería", carreras: [carrera("Ingeniería Civil (orient. Hidráulica)", 5)] },
+    { nombre: "Facultad de Ciencias Económicas", carreras: [carrera("Contador Público", 5)] },
+    { nombre: "Facultad de Ciencias Jurídicas", carreras: [carrera("Abogacía", 5)] }
+  ];
+
+  // ----- SEDE ESQUEL (datos parciales, a confirmar) -----
+  const FACULTADES_ESQUEL = [
+    { nombre: "Facultad de Ingeniería", carreras: [carrera("Ingeniería Forestal", 5)] },
+    { nombre: "Facultad de Humanidades y Ciencias Sociales", carreras: [carrera("Profesorado y Licenciatura en Ciencias de la Educación", 5)] },
+    { nombre: "Facultad de Ciencias Económicas", carreras: [carrera("Contador Público", 5), carrera("Licenciatura en Administración de Empresas", 4)] },
+    { nombre: "Facultad de Ciencias Jurídicas", carreras: [carrera("Abogacía", 5)] }
+  ];
+
+  // ----- SEDE PUERTO MADRYN (datos parciales, a confirmar) -----
+  const FACULTADES_PUERTO_MADRYN = [
+    { nombre: "Facultad de Ingeniería", carreras: [carrera("Licenciatura en Informática", 5), carrera("Analista Programador Universitario", 3)] },
+    { nombre: "Facultad de Ciencias Naturales y Ciencias de la Salud", carreras: [carrera("Licenciatura en Ciencias Biológicas", 5)] },
+    { nombre: "Facultad de Ciencias Jurídicas", carreras: [carrera("Abogacía", 5)] }
+  ];
+
+  // Mensaje inicial de novedades (cada sede puede tener las suyas)
+  const BIENVENIDA = { fecha: "2026-11-30", titulo: "Bienvenidos", texto: "Acá podés consultar materias, aulas y horarios. Las novedades las carga la administración." };
+
+  const DATOS_INICIALES = {
+    sedes: [
+      { nombre: "Comodoro Rivadavia", novedades: [BIENVENIDA], facultades: FACULTADES_COMODORO },
+      { nombre: "Trelew",             novedades: [BIENVENIDA], facultades: FACULTADES_TRELEW },
+      { nombre: "Esquel",             novedades: [BIENVENIDA], facultades: FACULTADES_ESQUEL },
+      { nombre: "Puerto Madryn",      novedades: [BIENVENIDA], facultades: FACULTADES_PUERTO_MADRYN }
+    ]
+  };
+
+  // Una materia de ejemplo (borrar cuando el admin cargue las reales)
+  FACULTADES_COMODORO[0].carreras[5].anios[0].materias.push({
+    nombre: "Materia de ejemplo", catedra: "Apellido, Nombre", aula: "Aula 5",
+    dias: "Lunes y Miércoles", horario: "08:00 - 10:00", ejemplo: true
+  });
+
+  /* =====================================================
+     LÓGICA: qué hace la página
+     ===================================================== */
+
+  let DATOS = { sedes: [] };   // se llena al leer Firestore (o con los datos iniciales)
+  let usuario = null;          // el admin que inició sesión (o null si no hay nadie)
+  let modoEdicion = true;      // el admin puede alternar entre editar y "ver como alumno"
+  let estadoBase = "cargando"; // pasa a "ok", "vacia" o "error" según lo que pase al leer Firestore
+  let sedeElegida = null;
+  let facultadElegida = null;
+  let carreraElegida = null;
+  let anioElegido = null;
+
+  const CLAVE_SEDE = "guia-cursada-sede";   // recuerda la última sede en este navegador
+  const $ = (id) => document.getElementById(id);
+
+  // Convierte un error de Firebase en un mensaje entendible
+  function mensajeError(err) {
+    switch (err && err.code) {
+      case "auth/invalid-credential":
+      case "auth/wrong-password":
+      case "auth/user-not-found": return "Correo o contraseña incorrectos.";
+      case "auth/invalid-email": return "El correo no es válido.";
+      case "auth/too-many-requests": return "Demasiados intentos. Probá de nuevo en unos minutos.";
+      case "auth/network-request-failed": return "No hay conexión con el servidor.";
+      case "permission-denied": return "No tenés permiso. Revisá que las reglas de Firestore estén publicadas y que el correo sea el del admin.";
+      default: return (err && err.message) ? err.message : "Ocurrió un error.";
+    }
+  }
+
+  function crearChip(texto, activo, alClic) {
+    const b = document.createElement("button");
+    b.className = "chip" + (activo ? " activo" : "");
+    b.textContent = texto;
+    b.addEventListener("click", alClic);
+    return b;
+  }
+
+  function formatearFecha(iso) {
+    const [a, m, d] = iso.split("-");
+    return `${d}/${m}/${a}`;
+  }
+
+  function mostrarNovedades() {
+    const cont = $("novedades");
+    cont.innerHTML = "";
+    llenarHerramientas("herr-novedades", editando() ? [
+      crearMini("+ Agregar novedad", agregarNovedad)
+    ] : []);
+    if (sedeElegida.novedades.length === 0) {
+      cont.innerHTML = '<p class="vacio">No hay novedades por el momento.</p>';
+      return;
+    }
+    // Las más nuevas primero
+    [...sedeElegida.novedades].sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach((n) => {
+      const div = document.createElement("div");
+      div.className = "novedad";
+      const fecha = document.createElement("time");
+      fecha.textContent = formatearFecha(n.fecha);
+      const titulo = document.createElement("strong");
+      titulo.textContent = n.titulo;
+      const texto = document.createElement("span");
+      texto.textContent = n.texto;
+      div.append(fecha, titulo, texto);
+      if (editando()) {
+        const herr = document.createElement("div");
+        herr.className = "herramientas";
+        herr.append(
+          crearMini("Editar", () => editarNovedad(n)),
+          crearMini("Borrar", () => borrarNovedad(n), true)
+        );
+        div.appendChild(herr);
+      }
+      cont.appendChild(div);
+    });
+  }
+
+  function mostrarSedes() {
+    const cont = $("sedes");
+    cont.innerHTML = "";
+    DATOS.sedes.forEach((s) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (s === sedeElegida ? " activo" : "");
+      b.textContent = s.nombre;
+      b.addEventListener("click", () => {
+        sedeElegida = s; facultadElegida = null; carreraElegida = null; anioElegido = null;
+        try { localStorage.setItem(CLAVE_SEDE, s.nombre); } catch (e) {}
+        actualizar();
+      });
+      cont.appendChild(b);
+    });
+  }
+
+  function mostrarFacultades() {
+    const cont = $("facultades");
+    cont.innerHTML = "";
+    llenarHerramientas("herr-facultades", editando() ? [
+      crearMini("+ Agregar facultad", agregarFacultad),
+      ...(facultadElegida ? [
+        crearMini("Renombrar facultad", renombrarFacultad),
+        crearMini("Borrar facultad", borrarFacultad, true)
+      ] : [])
+    ] : []);
+    if (sedeElegida.facultades.length === 0) {
+      cont.innerHTML = '<p class="vacio">Todavía no hay carreras cargadas para esta sede.</p>';
+      return;
+    }
+    sedeElegida.facultades.forEach((f) => {
+      cont.appendChild(crearChip(f.nombre, f === facultadElegida, () => {
+        facultadElegida = f; carreraElegida = null; anioElegido = null;
+        actualizar();
+      }));
+    });
+  }
+
+  function mostrarCarreras() {
+    const cont = $("carreras");
+    cont.innerHTML = "";
+    $("etiqueta-carreras").hidden = !facultadElegida;
+    llenarHerramientas("herr-carreras", editando() && facultadElegida ? [
+      crearMini("+ Agregar carrera", agregarCarrera),
+      ...(carreraElegida ? [
+        crearMini("Editar carrera", editarCarrera),
+        crearMini("Borrar carrera", borrarCarrera, true)
+      ] : [])
+    ] : []);
+    if (!facultadElegida) return;
+    facultadElegida.carreras.forEach((c) => {
+      cont.appendChild(crearChip(c.nombre, c === carreraElegida, () => {
+        carreraElegida = c; anioElegido = null;
+        actualizar();
+      }));
+    });
+  }
+
+  function mostrarAnios() {
+    const cont = $("anios");
+    cont.innerHTML = "";
+    $("etiqueta-anios").hidden = !carreraElegida;
+    if (!carreraElegida) return;
+    carreraElegida.anios.forEach((a) => {
+      cont.appendChild(crearChip(a.anio + "° año", a === anioElegido, () => {
+        anioElegido = a;
+        actualizar();
+      }));
+    });
+  }
+
+  // Crea una celda de la tabla; "etiqueta" es el rótulo que se ve en el celular
+  function crearCelda(etiqueta, texto, clase) {
+    const td = document.createElement("td");
+    td.setAttribute("data-label", etiqueta);
+    if (clase) td.className = clase;
+    td.textContent = texto;
+    return td;
+  }
+
+  function mostrarMaterias() {
+    const cont = $("materias");
+    const ruta = $("ruta");
+    cont.innerHTML = "";
+    ruta.hidden = !anioElegido;
+    llenarHerramientas("herr-materias", editando() && anioElegido ? [
+      crearMini("+ Agregar materia", agregarMateria)
+    ] : []);
+    if (!anioElegido) {
+      cont.innerHTML = '<p class="vacio">Elegí facultad, carrera y año para ver las materias con su cátedra, aula y horario.</p>';
+      return;
+    }
+    ruta.textContent = `${carreraElegida.nombre}, ${anioElegido.anio}° año`;
+    if (anioElegido.materias.length === 0) {
+      cont.innerHTML = '<p class="vacio">Todavía no hay materias cargadas para este año.</p>';
+      return;
+    }
+    const tabla = document.createElement("table");
+    tabla.innerHTML = "<thead><tr><th>Materia</th><th>Cátedra</th><th>Aula</th><th>Días</th><th>Horario</th>" +
+      (editando() ? "<th></th>" : "") + "</tr></thead>";
+    const cuerpo = document.createElement("tbody");
+    anioElegido.materias.forEach((m) => {
+      const fila = document.createElement("tr");
+      const celdaMateria = crearCelda("Materia", m.nombre, "materia");
+      if (m.ejemplo) {
+        const b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = "ejemplo";
+        celdaMateria.appendChild(b);
+      }
+      fila.append(
+        celdaMateria,
+        crearCelda("Cátedra", m.catedra),
+        crearCelda("Aula", m.aula),
+        crearCelda("Días", m.dias),
+        crearCelda("Horario", m.horario)
+      );
+      if (editando()) {
+        const celdaAcciones = document.createElement("td");
+        celdaAcciones.className = "acciones";
+        celdaAcciones.append(
+          crearMini("Editar", () => editarMateria(m)),
+          crearMini("Borrar", () => borrarMateria(m), true)
+        );
+        fila.appendChild(celdaAcciones);
+      }
+      cuerpo.appendChild(fila);
+    });
+    tabla.appendChild(cuerpo);
+    cont.appendChild(tabla);
+  }
+
+  function actualizar() {
+    mostrarSedes();
+    mostrarNovedades();
+    mostrarFacultades();
+    mostrarCarreras();
+    mostrarAnios();
+    mostrarMaterias();
+  }
+
+  /* =====================================================
+     EDICIÓN (solo el admin, en modo edición)
+     Cada cambio se hace en memoria y después se guarda la sede
+     completa en Firestore.
+     ===================================================== */
+  const editando = () => !!usuario && modoEdicion;
+
+  // Botoncito de edición
+  function crearMini(texto, alClic, peligro) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini" + (peligro ? " peligro" : "");
+    b.textContent = texto;
+    b.addEventListener("click", alClic);
+    return b;
+  }
+
+  function llenarHerramientas(id, botones) {
+    const cont = $(id);
+    cont.innerHTML = "";
+    botones.forEach((b) => cont.appendChild(b));
+  }
+
+  // Fecha de hoy como "2026-12-03"
+  function hoyISO() {
+    const d = new Date();
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${mes}-${dia}`;
+  }
+
+  // Aplica un cambio a la sede elegida y lo guarda en Firestore
+  async function cambiar(cambio) {
+    if (estadoBase !== "ok") {
+      alert(estadoBase === "vacia"
+        ? 'La base de datos todavía está vacía. Primero tocá "Cargar datos iniciales" en la barra negra y recargá la página.'
+        : "No se pudieron leer los datos de la base, así que por seguridad no se puede editar. Recargá la página e intentá de nuevo.");
+      return;
+    }
+    const sede = sedeElegida;
+    cambio();
+    actualizar();
+    try {
+      sede.orden = DATOS.sedes.indexOf(sede);
+      await setDoc(doc(db, "sedes", aSlug(sede.nombre)), JSON.parse(JSON.stringify(sede)));
+    } catch (e) {
+      alert("No se pudo guardar el cambio: " + mensajeError(e) + "\nRecargá la página para ver lo que realmente quedó guardado.");
+    }
+  }
+
+  // ----- Ventana de formulario -----
+  let camposActuales = [];
+  let accionFormulario = null;
+
+  // campos: [{ clave, etiqueta, tipo, valor, requerido, placeholder, min, max }]
+  // alGuardar recibe los valores y puede devolver un texto de error para no cerrar la ventana
+  function abrirFormulario(titulo, campos, alGuardar) {
+    $("form-titulo").textContent = titulo;
+    const cont = $("form-campos");
+    cont.innerHTML = "";
+    campos.forEach((c) => {
+      const etiqueta = document.createElement("label");
+      etiqueta.textContent = c.etiqueta;
+      etiqueta.htmlFor = "f-" + c.clave;
+      const entrada = document.createElement(c.tipo === "textarea" ? "textarea" : "input");
+      if (c.tipo !== "textarea") entrada.type = c.tipo || "text";
+      entrada.id = "f-" + c.clave;
+      entrada.value = c.valor === undefined || c.valor === null ? "" : c.valor;
+      if (c.requerido) entrada.required = true;
+      if (c.placeholder) entrada.placeholder = c.placeholder;
+      if (c.min !== undefined) entrada.min = c.min;
+      if (c.max !== undefined) entrada.max = c.max;
+      cont.append(etiqueta, entrada);
+    });
+    $("form-error").textContent = "";
+    camposActuales = campos;
+    accionFormulario = alGuardar;
+    $("dlg-form").showModal();
+  }
+
+  function configurarEdicion() {
+    $("form-cancelar").addEventListener("click", () => $("dlg-form").close());
+    $("form-edit").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const valores = {};
+      camposActuales.forEach((c) => { valores[c.clave] = $("f-" + c.clave).value.trim(); });
+      const error = accionFormulario(valores);
+      if (error) { $("form-error").textContent = error; return; }
+      $("dlg-form").close();
+    });
+    $("btn-modo").addEventListener("click", () => {
+      modoEdicion = !modoEdicion;
+      refrescarModo();
+    });
+  }
+
+  // ----- Novedades -----
+  function agregarNovedad() {
+    abrirFormulario("Agregar novedad", [
+      { clave: "fecha", etiqueta: "Fecha", tipo: "date", valor: hoyISO(), requerido: true },
+      { clave: "titulo", etiqueta: "Título", requerido: true },
+      { clave: "texto", etiqueta: "Texto", tipo: "textarea" }
+    ], (v) => {
+      cambiar(() => sedeElegida.novedades.push({ fecha: v.fecha, titulo: v.titulo, texto: v.texto }));
+    });
+  }
+
+  function editarNovedad(n) {
+    abrirFormulario("Editar novedad", [
+      { clave: "fecha", etiqueta: "Fecha", tipo: "date", valor: n.fecha, requerido: true },
+      { clave: "titulo", etiqueta: "Título", valor: n.titulo, requerido: true },
+      { clave: "texto", etiqueta: "Texto", tipo: "textarea", valor: n.texto }
+    ], (v) => {
+      cambiar(() => { n.fecha = v.fecha; n.titulo = v.titulo; n.texto = v.texto; });
+    });
+  }
+
+  function borrarNovedad(n) {
+    if (!confirm(`¿Borrar la novedad "${n.titulo}"?`)) return;
+    cambiar(() => sedeElegida.novedades.splice(sedeElegida.novedades.indexOf(n), 1));
+  }
+
+  // ----- Facultades -----
+  function agregarFacultad() {
+    abrirFormulario("Agregar facultad", [
+      { clave: "nombre", etiqueta: "Nombre de la facultad", requerido: true }
+    ], (v) => {
+      cambiar(() => {
+        const f = { nombre: v.nombre, carreras: [] };
+        sedeElegida.facultades.push(f);
+        facultadElegida = f; carreraElegida = null; anioElegido = null;
+      });
+    });
+  }
+
+  function renombrarFacultad() {
+    const f = facultadElegida;
+    abrirFormulario("Renombrar facultad", [
+      { clave: "nombre", etiqueta: "Nombre de la facultad", valor: f.nombre, requerido: true }
+    ], (v) => {
+      cambiar(() => { f.nombre = v.nombre; });
+    });
+  }
+
+  function borrarFacultad() {
+    const f = facultadElegida;
+    if (!confirm(`¿Borrar "${f.nombre}" con sus ${f.carreras.length} carreras y todas sus materias? Esto no se puede deshacer.`)) return;
+    cambiar(() => {
+      sedeElegida.facultades.splice(sedeElegida.facultades.indexOf(f), 1);
+      facultadElegida = null; carreraElegida = null; anioElegido = null;
+    });
+  }
+
+  // ----- Carreras -----
+  function cantidadValida(texto) {
+    const n = Number(texto);
+    return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+  }
+
+  function agregarCarrera() {
+    const f = facultadElegida;
+    abrirFormulario("Agregar carrera", [
+      { clave: "nombre", etiqueta: "Nombre de la carrera", requerido: true },
+      { clave: "anios", etiqueta: "Cantidad de años", tipo: "number", valor: 5, min: 1, max: 8, requerido: true }
+    ], (v) => {
+      const n = cantidadValida(v.anios);
+      if (n === null) return "La cantidad de años tiene que ser un número entero de 1 a 8.";
+      cambiar(() => {
+        const c = carrera(v.nombre, n);
+        f.carreras.push(c);
+        carreraElegida = c; anioElegido = null;
+      });
+    });
+  }
+
+  function editarCarrera() {
+    const c = carreraElegida;
+    abrirFormulario("Editar carrera", [
+      { clave: "nombre", etiqueta: "Nombre de la carrera", valor: c.nombre, requerido: true },
+      { clave: "anios", etiqueta: "Cantidad de años", tipo: "number", valor: c.anios.length, min: 1, max: 8, requerido: true }
+    ], (v) => {
+      const n = cantidadValida(v.anios);
+      if (n === null) return "La cantidad de años tiene que ser un número entero de 1 a 8.";
+      if (n < c.anios.length) {
+        const perdidas = c.anios.slice(n).reduce((total, a) => total + a.materias.length, 0);
+        if (perdidas > 0 && !confirm(`Al bajar a ${n} años se borran ${perdidas} materias cargadas. ¿Continuar?`)) {
+          return "No se hizo ningún cambio.";
+        }
+      }
+      cambiar(() => {
+        c.nombre = v.nombre;
+        if (n < c.anios.length) {
+          c.anios.length = n;
+          if (!c.anios.includes(anioElegido)) anioElegido = null;
+        }
+        for (let i = c.anios.length + 1; i <= n; i++) c.anios.push({ anio: i, materias: [] });
+      });
+    });
+  }
+
+  function borrarCarrera() {
+    const f = facultadElegida;
+    const c = carreraElegida;
+    if (!confirm(`¿Borrar la carrera "${c.nombre}" con todas sus materias? Esto no se puede deshacer.`)) return;
+    cambiar(() => {
+      f.carreras.splice(f.carreras.indexOf(c), 1);
+      carreraElegida = null; anioElegido = null;
+    });
+  }
+
+  // ----- Materias -----
+  function camposMateria(m) {
+    m = m || {};
+    return [
+      { clave: "nombre", etiqueta: "Materia", valor: m.nombre, requerido: true },
+      { clave: "catedra", etiqueta: "Cátedra (docente a cargo)", valor: m.catedra },
+      { clave: "aula", etiqueta: "Aula", valor: m.aula, placeholder: "Aula 5" },
+      { clave: "dias", etiqueta: "Días", valor: m.dias, placeholder: "Lunes y miércoles" },
+      { clave: "horario", etiqueta: "Horario", valor: m.horario, placeholder: "08:00 - 10:00" }
+    ];
+  }
+
+  function agregarMateria() {
+    const a = anioElegido;
+    abrirFormulario("Agregar materia", camposMateria(), (v) => {
+      cambiar(() => a.materias.push({
+        nombre: v.nombre, catedra: v.catedra, aula: v.aula, dias: v.dias, horario: v.horario
+      }));
+    });
+  }
+
+  function editarMateria(m) {
+    abrirFormulario("Editar materia", camposMateria(m), (v) => {
+      cambiar(() => {
+        m.nombre = v.nombre; m.catedra = v.catedra; m.aula = v.aula; m.dias = v.dias; m.horario = v.horario;
+        delete m.ejemplo;   // si era la materia de ejemplo, ya es una materia real
+      });
+    });
+  }
+
+  function borrarMateria(m) {
+    const a = anioElegido;
+    if (!confirm(`¿Borrar la materia "${m.nombre}"?`)) return;
+    cambiar(() => a.materias.splice(a.materias.indexOf(m), 1));
+  }
+
+  /* =====================================================
+     DATOS EN FIRESTORE
+     Cada sede es un documento dentro de la colección "sedes".
+     ===================================================== */
+
+  // "Puerto Madryn" → "puerto-madryn" (nombre del documento)
+  function aSlug(texto) {
+    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+  }
+
+  function elegirSedeInicial() {
+    let guardada = null;
+    try { guardada = localStorage.getItem(CLAVE_SEDE); } catch (e) {}
+    sedeElegida = DATOS.sedes.find((s) => s.nombre === guardada) || DATOS.sedes[0];
+    facultadElegida = null; carreraElegida = null; anioElegido = null;
+  }
+
+  async function cargarDatos() {
+    try {
+      const resultado = await getDocs(collection(db, "sedes"));
+      const sedes = resultado.docs.map((d) => d.data());
+      if (sedes.length > 0) {
+        sedes.sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
+        DATOS = { sedes: sedes };
+        estadoBase = "ok";
+      } else {
+        DATOS = DATOS_INICIALES;   // la base está vacía: mostramos los datos iniciales
+        estadoBase = "vacia";
+      }
+    } catch (e) {
+      console.error("No se pudo leer Firestore:", e);
+      DATOS = DATOS_INICIALES;     // sin conexión o sin permisos: mostramos los datos iniciales
+      estadoBase = "error";
+    }
+  }
+
+  // Sube los datos iniciales a Firestore (solo el admin puede)
+  async function cargarDatosIniciales() {
+    if (!confirm("Esto escribe las 4 sedes en la base de datos y REEMPLAZA lo que ya haya cargado en ellas. ¿Continuar?")) return;
+    try {
+      for (let i = 0; i < DATOS_INICIALES.sedes.length; i++) {
+        const sede = JSON.parse(JSON.stringify(DATOS_INICIALES.sedes[i]));
+        sede.orden = i;
+        await setDoc(doc(db, "sedes", aSlug(sede.nombre)), sede);
+      }
+      $("btn-semilla").hidden = true;
+      alert("Datos cargados. Recargá la página para verlos desde la base de datos.");
+    } catch (e) {
+      alert("No se pudieron cargar los datos: " + mensajeError(e));
+    }
+  }
+
+  /* =====================================================
+     LOGIN DEL ADMIN
+     ===================================================== */
+  // Muestra u oculta lo del admin según haya sesión y modo edición
+  function refrescarModo() {
+    document.body.classList.toggle("admin", !!usuario);
+    document.body.classList.toggle("editando", editando());
+    $("btn-modo").textContent = modoEdicion ? "Ver como alumno" : "Volver a editar";
+    if (!editando()) $("panel-tema").hidden = true;
+    if (sedeElegida) actualizar();   // vuelve a dibujar con o sin botones de edición
+  }
+
+  onAuthStateChanged(auth, (u) => {
+    usuario = u;
+    modoEdicion = true;
+    $("admin-correo").textContent = u ? u.email : "";
+    refrescarModo();
+  });
+
+  function configurarLogin() {
+    $("btn-acceso").addEventListener("click", () => {
+      $("login-error").textContent = "";
+      $("dlg-login").showModal();
+    });
+    $("login-cancelar").addEventListener("click", () => $("dlg-login").close());
+    $("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("login-error").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, $("login-correo").value.trim(), $("login-clave").value);
+        $("login-clave").value = "";
+        $("dlg-login").close();
+      } catch (err) {
+        $("login-error").textContent = mensajeError(err);
+      }
+    });
+    $("btn-salir").addEventListener("click", () => signOut(auth));
+    $("btn-semilla").addEventListener("click", cargarDatosIniciales);
+  }
+
+  /* =====================================================
+     TEMA: colores y fondo
+     El admin lo prueba en el panel 🎨 y lo publica en Firestore
+     (documento "config/tema") para que lo vean todos.
+     ===================================================== */
+  let tema = { ...CONFIG.tema };
+
+  function aplicarTema() {
+    document.documentElement.style.setProperty("--azul", tema.colorPrincipal);
+    document.body.style.backgroundColor = tema.colorFondo;
+    if (tema.imagenFondo) {
+      const o = tema.oscurecer;
+      const url = tema.imagenFondo.replace(/"/g, "%22");
+      document.body.style.backgroundImage =
+        `linear-gradient(rgba(0,0,0,${o}), rgba(0,0,0,${o})), url("${url}")`;
+    } else {
+      document.body.style.backgroundImage = "none";
+    }
+    // Reflejar los valores en el panel
+    $("t-principal").value = tema.colorPrincipal;
+    $("t-fondo").value = tema.colorFondo;
+    $("t-oscuro").value = tema.oscurecer;
+    $("t-url").value = tema.imagenFondo.startsWith("data:") ? "" : tema.imagenFondo;
+  }
+
+  async function cargarTemaPublicado() {
+    try {
+      const resultado = await getDoc(doc(db, "config", "tema"));
+      if (resultado.exists()) tema = { ...CONFIG.tema, ...resultado.data() };
+    } catch (e) {
+      console.error("No se pudo leer el tema:", e);
+    }
+  }
+
+  // Achica la foto elegida (máx. 1600 px de ancho) para que entre en la base de datos
+  function reducirImagen(archivo, alTerminar) {
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const ancho = Math.min(1600, img.width);
+        const alto = Math.round(img.height * ancho / img.width);
+        const lienzo = document.createElement("canvas");
+        lienzo.width = ancho;
+        lienzo.height = alto;
+        lienzo.getContext("2d").drawImage(img, 0, 0, ancho, alto);
+        alTerminar(lienzo.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  function configurarPanelTema() {
+    $("btn-tema").addEventListener("click", () => {
+      $("panel-tema").hidden = !$("panel-tema").hidden;
+    });
+    $("t-principal").addEventListener("input", (e) => { tema.colorPrincipal = e.target.value; aplicarTema(); });
+    $("t-fondo").addEventListener("input", (e) => { tema.colorFondo = e.target.value; aplicarTema(); });
+    $("t-oscuro").addEventListener("input", (e) => { tema.oscurecer = Number(e.target.value); aplicarTema(); });
+    $("t-url").addEventListener("change", (e) => { tema.imagenFondo = e.target.value.trim(); aplicarTema(); });
+    $("t-archivo").addEventListener("change", (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      reducirImagen(archivo, (datos) => { tema.imagenFondo = datos; aplicarTema(); });
+    });
+    $("t-quitar").addEventListener("click", () => { tema.imagenFondo = ""; aplicarTema(); });
+    $("t-reset").addEventListener("click", () => { tema = { ...CONFIG.tema }; aplicarTema(); });
+    $("t-publicar").addEventListener("click", async () => {
+      if (tema.imagenFondo.length > 900000) {
+        alert("La imagen es demasiado pesada. Probá con otra más chica o pegá la dirección (URL) de una imagen.");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "config", "tema"), tema);
+        alert("Listo: los alumnos van a ver este diseño.");
+      } catch (e) {
+        alert("No se pudo publicar: " + mensajeError(e));
+      }
+    });
+  }
+
+  /* ===== ARRANQUE ===== */
+  $("institucion").textContent = CONFIG.universidad;
+  $("pie-institucion").textContent = CONFIG.universidad;
+  configurarLogin();
+  configurarEdicion();
+  configurarPanelTema();
+  aplicarTema();
+  $("novedades").innerHTML = '<p class="vacio">Cargando…</p>';
+  $("facultades").innerHTML = '<p class="vacio">Cargando…</p>';
+
+  // Leemos los datos y el tema publicado, y recién ahí dibujamos la página
+  await Promise.all([cargarDatos(), cargarTemaPublicado()]);
+  aplicarTema();
+  elegirSedeInicial();
+  $("btn-semilla").hidden = estadoBase !== "vacia";   // solo se ofrece si la base está vacía
+  refrescarModo();
+</script>
+</body>
+</html>
