@@ -134,12 +134,12 @@
 
   @media (max-width: 640px) {
     header h1 { font-size: 1.7rem; }
-    thead { display: none; }
-    tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--borde); }
-    td { display: flex; gap: 10px; border: none; padding: 3px 12px; }
-    td::before { content: attr(data-label); min-width: 68px; color: var(--gris); font-weight: 400; }
-    td.materia { font-size: 1rem; padding-bottom: 6px; }
-    td.materia::before { display: none; }
+    .tabla-wrap thead { display: none; }
+    .tabla-wrap tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+    .tabla-wrap td { display: flex; gap: 10px; border: none; padding: 3px 12px; }
+    .tabla-wrap td::before { content: attr(data-label); min-width: 68px; color: var(--gris); font-weight: 400; }
+    .tabla-wrap td.materia { font-size: 1rem; padding-bottom: 6px; }
+    .tabla-wrap td.materia::before { display: none; }
   }
 
   /* ----- Pie ----- */
@@ -186,6 +186,36 @@
     font: inherit; min-height: 80px; resize: vertical;
   }
 
+  /* ----- Horarios, aulas y ocupación ----- */
+  .clases { width: 100%; }
+  .clase { margin: 0 0 4px; }
+  .clase:last-child { margin-bottom: 0; }
+  #dlg-form, #dlg-aulas { width: min(540px, calc(100vw - 32px)); }
+  dialog select { width: 100%; padding: 9px; border: 1px solid var(--borde); border-radius: 3px; font: inherit; background: #fff; }
+  .nota-form { font-size: .82rem; color: var(--gris); margin: 4px 0 0; }
+  .bloque-fila { border: 1px solid var(--borde); border-radius: 3px; padding: 10px; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  dialog .bloque-fila label { margin: 0; font-size: .8rem; }
+  .bloque-fila .quitar { grid-column: 1 / -1; justify-self: end; }
+  .aula-fila { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; margin-top: 8px; align-items: center; }
+  #dlg-ocupacion { width: min(1000px, calc(100vw - 24px)); max-height: 92vh; }
+  .oc-controles { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+  .oc-controles > div { flex: 1 1 130px; }
+  dialog .oc-controles label { margin: 0 0 3px; }
+  .oc-resultado h4 { margin: 12px 0 6px; font-size: .95rem; }
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .85rem; margin: 0 6px 6px 0; }
+  .pill.libre { background: #e7f5ea; border: 1px solid #b7dfc0; color: #1e5b2d; }
+  .oc-ocupada { font-size: .9rem; margin: 0 0 4px; }
+  .grilla-wrap { overflow-x: auto; border: 1px solid var(--borde); margin-top: 6px; }
+  table.grilla { border-collapse: collapse; table-layout: fixed; background: #fff; width: auto; }
+  table.grilla th, table.grilla td { padding: 0; height: 34px; border-bottom: 1px solid #edf0f4; font-size: .72rem; }
+  table.grilla thead th { height: 28px; text-align: left; padding-left: 4px; color: var(--gris); border-bottom: 1px solid var(--borde); }
+  table.grilla th.aula-nombre { position: sticky; left: 0; z-index: 1; background: #fff; text-align: left; padding: 0 10px; font-size: .85rem; color: var(--texto); border-right: 2px solid var(--borde); }
+  table.grilla td.libre { border-left: 1px solid #f2f4f7; }
+  table.grilla td.libre.hora { border-left-color: #d5dbe3; }
+  table.grilla td.ocupada { background: var(--azul); color: #fff; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid #fff; }
+  table.grilla td.ocupada.choque { background: #b91c1c; }
+  .leyenda { font-size: .8rem; color: var(--gris); margin: 8px 0 0; }
+
   /* ----- Botón y panel de personalización 🎨 (solo admin) ----- */
   #btn-tema {
     display: none; position: fixed; right: 16px; bottom: 16px; z-index: 10;
@@ -218,6 +248,7 @@
   <div class="contenedor">
     <span>Modo administración: <strong id="admin-correo"></strong></span>
     <span class="espacio"></span>
+    <button id="btn-aulas">Aulas y horarios libres</button>
     <button id="btn-modo">Ver como alumno</button>
     <button id="btn-semilla" hidden>Cargar datos iniciales</button>
     <button id="btn-salir">Cerrar sesión</button>
@@ -315,6 +346,39 @@
   </form>
 </dialog>
 
+<!-- Ventana: aulas libres y ocupación (solo admin) -->
+<dialog id="dlg-ocupacion">
+  <h3 id="oc-titulo"></h3>
+  <div class="oc-controles">
+    <div><label for="oc-dia">Día</label><select id="oc-dia"></select></div>
+    <div><label for="oc-desde">Desde</label><input type="time" id="oc-desde"></div>
+    <div><label for="oc-hasta">Hasta</label><input type="time" id="oc-hasta"></div>
+    <div><label for="oc-cap">Capacidad mínima</label><input type="number" id="oc-cap" min="0" placeholder="Opcional"></div>
+  </div>
+  <div class="oc-resultado" id="oc-resultado"></div>
+  <h4>Ocupación del día</h4>
+  <div class="grilla-wrap" id="oc-grilla"></div>
+  <p class="leyenda">Azul: ocupada. Blanco: libre. Rojo: hay dos materias en la misma aula y horario.</p>
+  <p class="leyenda" id="oc-nota"></p>
+  <div class="fila">
+    <button type="button" id="oc-gestionar">Gestionar aulas</button>
+    <button type="button" class="primario" id="oc-cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<!-- Ventana: lista de aulas de la sede (solo admin) -->
+<dialog id="dlg-aulas">
+  <h3>Aulas de la sede</h3>
+  <p class="nota-form">Cargá las aulas que tiene esta sede. Si cambiás un nombre, se actualiza en todas las materias que la usan.</p>
+  <div id="aulas-lista"></div>
+  <div class="herramientas"><button type="button" class="mini" id="aulas-agregar">+ Agregar aula</button></div>
+  <p class="error" id="aulas-error"></p>
+  <div class="fila">
+    <button type="button" id="aulas-cancelar">Cancelar</button>
+    <button type="button" class="primario" id="aulas-guardar">Guardar</button>
+  </div>
+</dialog>
+
 <!-- Botón 🎨 y panel de diseño (solo admin) -->
 <button id="btn-tema" title="Personalizar colores y fondo" aria-label="Personalizar colores y fondo">🎨</button>
 <div id="panel-tema" hidden>
@@ -372,6 +436,8 @@
      ===================================================== */
   const CONFIG = {
     universidad: "Universidad Nacional de la Patagonia San Juan Bosco",
+    // Horario del día que muestra la grilla de aulas (hora de inicio y de fin)
+    horario: { inicio: "07:00", fin: "23:00" },
     // TEMA por defecto (el admin puede cambiarlo y publicarlo desde el botón 🎨)
     tema: {
       colorPrincipal: "#3b73ad",
@@ -480,17 +546,20 @@
 
   const DATOS_INICIALES = {
     sedes: [
-      { nombre: "Comodoro Rivadavia", novedades: [BIENVENIDA], facultades: FACULTADES_COMODORO },
-      { nombre: "Trelew",             novedades: [BIENVENIDA], facultades: FACULTADES_TRELEW },
-      { nombre: "Esquel",             novedades: [BIENVENIDA], facultades: FACULTADES_ESQUEL },
-      { nombre: "Puerto Madryn",      novedades: [BIENVENIDA], facultades: FACULTADES_PUERTO_MADRYN }
+      { nombre: "Comodoro Rivadavia", novedades: [BIENVENIDA], aulas: [], facultades: FACULTADES_COMODORO },
+      { nombre: "Trelew",             novedades: [BIENVENIDA], aulas: [], facultades: FACULTADES_TRELEW },
+      { nombre: "Esquel",             novedades: [BIENVENIDA], aulas: [], facultades: FACULTADES_ESQUEL },
+      { nombre: "Puerto Madryn",      novedades: [BIENVENIDA], aulas: [], facultades: FACULTADES_PUERTO_MADRYN }
     ]
   };
 
   // Una materia de ejemplo (borrar cuando el admin cargue las reales)
   FACULTADES_COMODORO[0].carreras[5].anios[0].materias.push({
-    nombre: "Materia de ejemplo", catedra: "Apellido, Nombre", aula: "Aula 5",
-    dias: "Lunes y Miércoles", horario: "08:00 - 10:00", ejemplo: true
+    nombre: "Materia de ejemplo", catedra: "Apellido, Nombre", ejemplo: true,
+    bloques: [
+      { dia: "Lunes", desde: "08:00", hasta: "10:00", aula: "Aula 5" },
+      { dia: "Miércoles", desde: "08:00", hasta: "10:00", aula: "Aula 5" }
+    ]
   });
 
   /* =====================================================
@@ -668,7 +737,7 @@
       return;
     }
     const tabla = document.createElement("table");
-    tabla.innerHTML = "<thead><tr><th>Materia</th><th>Cátedra</th><th>Aula</th><th>Días</th><th>Horario</th>" +
+    tabla.innerHTML = "<thead><tr><th>Materia</th><th>Cátedra</th><th>Horario y aula</th>" +
       (editando() ? "<th></th>" : "") + "</tr></thead>";
     const cuerpo = document.createElement("tbody");
     anioElegido.materias.forEach((m) => {
@@ -683,9 +752,7 @@
       fila.append(
         celdaMateria,
         crearCelda("Cátedra", m.catedra),
-        crearCelda("Aula", m.aula),
-        crearCelda("Días", m.dias),
-        crearCelda("Horario", m.horario)
+        celdaClases(m)
       );
       if (editando()) {
         const celdaAcciones = document.createElement("td");
@@ -764,6 +831,7 @@
   // ----- Ventana de formulario -----
   let camposActuales = [];
   let accionFormulario = null;
+  let editorBloques = null;   // editor de horarios de la ventana de materia (si está abierta)
 
   // campos: [{ clave, etiqueta, tipo, valor, requerido, placeholder, min, max }]
   // alGuardar recibe los valores y puede devolver un texto de error para no cerrar la ventana
@@ -771,10 +839,23 @@
     $("form-titulo").textContent = titulo;
     const cont = $("form-campos");
     cont.innerHTML = "";
+    editorBloques = null;
     campos.forEach((c) => {
       const etiqueta = document.createElement("label");
       etiqueta.textContent = c.etiqueta;
       etiqueta.htmlFor = "f-" + c.clave;
+      if (c.tipo === "bloques") {
+        editorBloques = crearEditorBloques(c.valor || [], c.aulas || []);
+        cont.append(etiqueta);
+        if (c.nota) {
+          const n = document.createElement("p");
+          n.className = "nota-form";
+          n.textContent = c.nota;
+          cont.append(n);
+        }
+        cont.append(editorBloques.el);
+        return;
+      }
       const entrada = document.createElement(c.tipo === "textarea" ? "textarea" : "input");
       if (c.tipo !== "textarea") entrada.type = c.tipo || "text";
       entrada.id = "f-" + c.clave;
@@ -796,7 +877,9 @@
     $("form-edit").addEventListener("submit", (e) => {
       e.preventDefault();
       const valores = {};
-      camposActuales.forEach((c) => { valores[c.clave] = $("f-" + c.clave).value.trim(); });
+      camposActuales.forEach((c) => {
+        valores[c.clave] = c.tipo === "bloques" ? editorBloques.leer() : $("f-" + c.clave).value.trim();
+      });
       const error = accionFormulario(valores);
       if (error) { $("form-error").textContent = error; return; }
       $("dlg-form").close();
@@ -922,30 +1005,70 @@
   }
 
   // ----- Materias -----
+  function textoAnterior(m) {
+    if (bloquesDe(m).length || !(m.dias || m.horario || m.aula)) return "";
+    const horario = [m.dias, m.horario].filter(Boolean).join(" ");
+    return `Horario cargado antes (en texto): ${horario}${m.aula ? " · " + m.aula : ""}. Cargalo de nuevo abajo con día, hora y aula.`;
+  }
+
   function camposMateria(m) {
     m = m || {};
     return [
       { clave: "nombre", etiqueta: "Materia", valor: m.nombre, requerido: true },
       { clave: "catedra", etiqueta: "Cátedra (docente a cargo)", valor: m.catedra },
-      { clave: "aula", etiqueta: "Aula", valor: m.aula, placeholder: "Aula 5" },
-      { clave: "dias", etiqueta: "Días", valor: m.dias, placeholder: "Lunes y miércoles" },
-      { clave: "horario", etiqueta: "Horario", valor: m.horario, placeholder: "08:00 - 10:00" }
+      { clave: "bloques", tipo: "bloques", etiqueta: "Días, horarios y aula",
+        valor: bloquesDe(m).map((b) => ({ ...b })), aulas: nombresAulas(), nota: textoAnterior(m) }
     ];
+  }
+
+  // Revisa los horarios cargados; devuelve un texto de error o null
+  function validarBloques(bloques) {
+    for (const b of bloques) {
+      if (!b.desde || !b.hasta) return "Completá la hora de inicio y de fin de cada horario.";
+      if (aMin(b.desde) >= aMin(b.hasta)) return "En cada horario, la hora de fin tiene que ser posterior a la de inicio.";
+    }
+    return null;
+  }
+
+  // Avisos de aulas ya ocupadas por otra materia en el mismo día y horario
+  function avisosDeChoque(bloques, materiaActual) {
+    const avisos = [];
+    const ocup = ocupaciones(sedeElegida).filter((o) => o.m !== materiaActual);
+    bloques.forEach((b) => {
+      if (!b.aula) return;
+      ocup.filter((o) => o.aula === b.aula && o.dia === b.dia && aMin(b.desde) < o.hasta && o.desde < aMin(b.hasta))
+        .forEach((o) => avisos.push(
+          `• ${b.aula}, ${b.dia} de ${b.desde} a ${b.hasta}: ya la usa "${o.m.nombre}" (${o.ctx.carrera.nombre}, ${o.ctx.anio.anio}° año) de ${hhmm(o.desde)} a ${hhmm(o.hasta)}.`));
+    });
+    return avisos;
+  }
+
+  // Devuelve un texto de error para no guardar, o undefined si todo está bien
+  function revisarMateria(v, materiaActual) {
+    const error = validarBloques(v.bloques);
+    if (error) return error;
+    const avisos = avisosDeChoque(v.bloques, materiaActual);
+    if (avisos.length && !confirm("Hay aulas ocupadas en ese horario:\n\n" + avisos.join("\n") + "\n\n¿Guardar igual?")) {
+      return "No se guardó. Cambiá el aula o el horario.";
+    }
   }
 
   function agregarMateria() {
     const a = anioElegido;
     abrirFormulario("Agregar materia", camposMateria(), (v) => {
-      cambiar(() => a.materias.push({
-        nombre: v.nombre, catedra: v.catedra, aula: v.aula, dias: v.dias, horario: v.horario
-      }));
+      const error = revisarMateria(v, null);
+      if (error) return error;
+      cambiar(() => a.materias.push({ nombre: v.nombre, catedra: v.catedra, bloques: v.bloques }));
     });
   }
 
   function editarMateria(m) {
     abrirFormulario("Editar materia", camposMateria(m), (v) => {
+      const error = revisarMateria(v, m);
+      if (error) return error;
       cambiar(() => {
-        m.nombre = v.nombre; m.catedra = v.catedra; m.aula = v.aula; m.dias = v.dias; m.horario = v.horario;
+        m.nombre = v.nombre; m.catedra = v.catedra; m.bloques = v.bloques;
+        if (v.bloques.length) { delete m.aula; delete m.dias; delete m.horario; }   // ya no hace falta el texto anterior
         delete m.ejemplo;   // si era la materia de ejemplo, ya es una materia real
       });
     });
@@ -955,6 +1078,308 @@
     const a = anioElegido;
     if (!confirm(`¿Borrar la materia "${m.nombre}"?`)) return;
     cambiar(() => a.materias.splice(a.materias.indexOf(m), 1));
+  }
+
+  /* =====================================================
+     HORARIOS EN BLOQUES, AULAS Y OCUPACIÓN
+     Cada materia tiene "bloques": { dia, desde, hasta, aula }.
+     Con eso se calculan las aulas libres y los choques de horario.
+     ===================================================== */
+  const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const aMin = (t) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + m; };   // "08:30" → 510
+  const hhmm = (min) => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");   // 510 → "08:30"
+  const bloquesDe = (m) => (m && Array.isArray(m.bloques)) ? m.bloques : [];
+  const nombresAulas = () => (sedeElegida.aulas || []).map((a) => a.nombre);
+
+  function ordenarBloques(lista) {
+    return [...lista].sort((x, y) => DIAS.indexOf(x.dia) - DIAS.indexOf(y.dia) || aMin(x.desde) - aMin(y.desde));
+  }
+
+  // Recorre todas las materias de una sede
+  function recorrerMaterias(sede, fn) {
+    (sede.facultades || []).forEach((f) => (f.carreras || []).forEach((c) => (c.anios || []).forEach((a) =>
+      (a.materias || []).forEach((m) => fn(m, { facultad: f, carrera: c, anio: a })))));
+  }
+
+  // Lista de todos los usos de aulas: { aula, dia, desde, hasta (en minutos), m, ctx }
+  function ocupaciones(sede) {
+    const lista = [];
+    recorrerMaterias(sede, (m, ctx) => bloquesDe(m).forEach((b) => {
+      if (b.aula && b.desde && b.hasta) lista.push({ aula: b.aula, dia: b.dia, desde: aMin(b.desde), hasta: aMin(b.hasta), m, ctx });
+    }));
+    return lista;
+  }
+
+  // Celda de la tabla con los días, horarios y aulas de una materia
+  function celdaClases(m) {
+    const td = document.createElement("td");
+    td.setAttribute("data-label", "Horario");
+    const caja = document.createElement("div");
+    caja.className = "clases";
+    const bloques = ordenarBloques(bloquesDe(m));
+    if (bloques.length) {
+      bloques.forEach((b) => {
+        const p = document.createElement("div");
+        p.className = "clase";
+        const dia = document.createElement("strong");
+        dia.textContent = b.dia;
+        p.append(dia, ` ${b.desde} a ${b.hasta} hs` + (b.aula ? ` · ${b.aula}` : ""));
+        caja.appendChild(p);
+      });
+    } else {
+      const p = document.createElement("div");
+      p.className = "clase";
+      const anterior = [m.dias, m.horario].filter(Boolean).join(" ");
+      p.textContent = (anterior || m.aula) ? anterior + (m.aula ? " · " + m.aula : "") : "A confirmar";
+      caja.appendChild(p);
+    }
+    td.appendChild(caja);
+    return td;
+  }
+
+  // Editor de horarios dentro de la ventana de materia
+  function crearEditorBloques(iniciales, aulas) {
+    const el = document.createElement("div");
+    const lista = document.createElement("div");
+    el.appendChild(lista);
+    const campo = (texto, control) => {
+      const l = document.createElement("label");
+      l.append(texto, control);
+      return l;
+    };
+    function agregarFila(b) {
+      b = b || { dia: "Lunes", desde: "", hasta: "", aula: "" };
+      const fila = document.createElement("div");
+      fila.className = "bloque-fila";
+      const sDia = document.createElement("select");
+      DIAS.forEach((d) => sDia.add(new Option(d, d)));
+      sDia.value = DIAS.includes(b.dia) ? b.dia : "Lunes";
+      const sAula = document.createElement("select");
+      sAula.add(new Option("Sin aula asignada", ""));
+      (b.aula && !aulas.includes(b.aula) ? [...aulas, b.aula] : aulas).forEach((a) => sAula.add(new Option(a, a)));
+      sAula.value = b.aula || "";
+      const iDesde = document.createElement("input");
+      iDesde.type = "time"; iDesde.required = true; iDesde.value = b.desde || "";
+      const iHasta = document.createElement("input");
+      iHasta.type = "time"; iHasta.required = true; iHasta.value = b.hasta || "";
+      const quitar = crearMini("Quitar este horario", () => fila.remove(), true);
+      quitar.classList.add("quitar");
+      fila.append(campo("Día", sDia), campo("Aula", sAula), campo("Desde", iDesde), campo("Hasta", iHasta), quitar);
+      fila._leer = () => ({ dia: sDia.value, aula: sAula.value, desde: iDesde.value, hasta: iHasta.value });
+      lista.appendChild(fila);
+    }
+    el.appendChild(crearMini("+ Agregar día y horario", () => agregarFila()));
+    if (aulas.length === 0) {
+      const n = document.createElement("p");
+      n.className = "nota-form";
+      n.textContent = 'Esta sede todavía no tiene aulas cargadas. Podés cargarlas en "Aulas y horarios libres" > "Gestionar aulas". Mientras tanto, la materia se guarda sin aula.';
+      el.appendChild(n);
+    }
+    iniciales.forEach((b) => agregarFila(b));
+    return { el, leer: () => [...lista.children].map((f) => f._leer()) };
+  }
+
+  // ----- Lista de aulas de la sede -----
+  let filasAulas = [];
+
+  function abrirAulas() {
+    filasAulas = (sedeElegida.aulas || []).map((a) => ({ original: a.nombre, nombre: a.nombre, capacidad: a.capacidad ?? "" }));
+    $("aulas-error").textContent = "";
+    dibujarAulas();
+    $("dlg-aulas").showModal();
+  }
+
+  function dibujarAulas() {
+    const cont = $("aulas-lista");
+    cont.innerHTML = "";
+    if (filasAulas.length === 0) cont.innerHTML = '<p class="vacio">Todavía no hay aulas. Tocá "+ Agregar aula".</p>';
+    filasAulas.forEach((f, i) => {
+      const fila = document.createElement("div");
+      fila.className = "aula-fila";
+      const n = document.createElement("input");
+      n.type = "text"; n.placeholder = "Nombre (por ejemplo, Aula 5)"; n.value = f.nombre;
+      n.setAttribute("aria-label", "Nombre del aula");
+      n.addEventListener("input", () => { f.nombre = n.value; });
+      const c = document.createElement("input");
+      c.type = "number"; c.min = "0"; c.placeholder = "Capacidad"; c.value = f.capacidad;
+      c.setAttribute("aria-label", "Capacidad del aula");
+      c.addEventListener("input", () => { f.capacidad = c.value; });
+      const q = crearMini("Quitar", () => { filasAulas.splice(i, 1); dibujarAulas(); }, true);
+      fila.append(n, c, q);
+      cont.appendChild(fila);
+    });
+  }
+
+  function guardarAulas() {
+    const sede = sedeElegida;
+    const nombres = filasAulas.map((f) => f.nombre.trim());
+    if (nombres.some((n) => !n)) { $("aulas-error").textContent = "Todas las aulas necesitan un nombre."; return; }
+    if (new Set(nombres.map((n) => n.toLowerCase())).size !== nombres.length) { $("aulas-error").textContent = "Hay dos aulas con el mismo nombre."; return; }
+    if (filasAulas.some((f) => f.capacidad !== "" && !(Number.isInteger(Number(f.capacidad)) && Number(f.capacidad) >= 0))) {
+      $("aulas-error").textContent = "La capacidad tiene que ser un número entero, o quedar vacía."; return;
+    }
+    const mapa = new Map();   // nombre anterior → nombre nuevo (las aulas que se conservan)
+    filasAulas.forEach((f) => { if (f.original) mapa.set(f.original, f.nombre.trim()); });
+    const quitadas = new Set((sede.aulas || []).map((a) => a.nombre).filter((n) => !mapa.has(n)));
+    let enUso = 0;
+    recorrerMaterias(sede, (m) => bloquesDe(m).forEach((b) => { if (quitadas.has(b.aula)) enUso++; }));
+    if (enUso > 0 && !confirm(`Las aulas que quitaste se usan en ${enUso} horarios de materias. Esos horarios quedan "sin aula asignada". ¿Continuar?`)) return;
+    cambiar(() => {
+      recorrerMaterias(sede, (m) => bloquesDe(m).forEach((b) => {
+        if (mapa.has(b.aula)) b.aula = mapa.get(b.aula);
+        else if (quitadas.has(b.aula)) b.aula = "";
+      }));
+      sede.aulas = filasAulas.map((f) => ({ nombre: f.nombre.trim(), capacidad: f.capacidad === "" ? null : Number(f.capacidad) }));
+    });
+    $("dlg-aulas").close();
+    if ($("dlg-ocupacion").open) dibujarOcupacion();
+  }
+
+  // ----- Aulas libres y grilla de ocupación -----
+  function abrirOcupacion() {
+    $("oc-titulo").textContent = "Aulas de la sede " + sedeElegida.nombre;
+    const sel = $("oc-dia");
+    if (!sel.options.length) DIAS.forEach((d) => sel.add(new Option(d, d)));
+    sel.value = DIAS[new Date().getDay() - 1] || "Lunes";   // el día de hoy (domingo muestra el lunes)
+    $("oc-desde").value = "08:00";
+    $("oc-hasta").value = "10:00";
+    $("oc-cap").value = "";
+    dibujarOcupacion();
+    $("dlg-ocupacion").showModal();
+  }
+
+  function dibujarOcupacion() {
+    const sede = sedeElegida;
+    const aulas = sede.aulas || [];
+    const dia = $("oc-dia").value;
+    const res = $("oc-resultado");
+    const grilla = $("oc-grilla");
+    res.innerHTML = "";
+    grilla.innerHTML = "";
+    $("oc-nota").textContent = "";
+    if (aulas.length === 0) {
+      res.innerHTML = '<p class="vacio">Todavía no hay aulas cargadas en esta sede. Tocá "Gestionar aulas" para agregarlas.</p>';
+      return;
+    }
+    const ocup = ocupaciones(sede).filter((o) => o.dia === dia);
+    const desde = $("oc-desde").value;
+    const hasta = $("oc-hasta").value;
+    const capMin = Number($("oc-cap").value) || 0;
+    const titulo = (texto) => { const h = document.createElement("h4"); h.textContent = texto; res.appendChild(h); };
+
+    if (!desde || !hasta || aMin(desde) >= aMin(hasta)) {
+      res.innerHTML = '<p class="vacio">Elegí un horario válido: la hora de fin tiene que ser posterior a la de inicio.</p>';
+    } else {
+      const ini = aMin(desde), fin = aMin(hasta);
+      const libres = [], ocupadas = [];
+      aulas.forEach((a) => {
+        if (capMin && (a.capacidad || 0) < capMin) return;
+        const choques = ocup.filter((o) => o.aula === a.nombre && ini < o.hasta && o.desde < fin);
+        if (choques.length) ocupadas.push({ a, choques }); else libres.push(a);
+      });
+      titulo(`Libres el ${dia} de ${desde} a ${hasta} hs (${libres.length})`);
+      if (libres.length === 0) {
+        const p = document.createElement("p");
+        p.className = "vacio";
+        p.textContent = "Ninguna aula libre en ese horario.";
+        res.appendChild(p);
+      }
+      libres.forEach((a) => {
+        const pill = document.createElement("span");
+        pill.className = "pill libre";
+        pill.textContent = a.nombre + (a.capacidad ? ` · ${a.capacidad} personas` : "");
+        res.appendChild(pill);
+      });
+      if (ocupadas.length) {
+        titulo(`Ocupadas (${ocupadas.length})`);
+        ocupadas.forEach(({ a, choques }) => {
+          const p = document.createElement("p");
+          p.className = "oc-ocupada";
+          p.textContent = `${a.nombre}: ` + choques.map((o) => `${o.m.nombre} (${hhmm(o.desde)} a ${hhmm(o.hasta)})`).join(", ");
+          res.appendChild(p);
+        });
+      }
+      if (capMin) {
+        const p = document.createElement("p");
+        p.className = "leyenda";
+        p.textContent = `Solo se listan las aulas con capacidad cargada de al menos ${capMin} personas.`;
+        res.appendChild(p);
+      }
+    }
+
+    // Grilla del día: una fila por aula, una columna cada 30 minutos
+    const INI = aMin(CONFIG.horario.inicio), FIN = aMin(CONFIG.horario.fin);
+    const pasos = Math.round((FIN - INI) / 30);
+    const tabla = document.createElement("table");
+    tabla.className = "grilla";
+    tabla.style.width = (130 + pasos * 26) + "px";
+    const cg = document.createElement("colgroup");
+    for (let i = 0; i <= pasos; i++) {
+      const c = document.createElement("col");
+      c.style.width = i === 0 ? "130px" : "26px";
+      cg.appendChild(c);
+    }
+    tabla.appendChild(cg);
+    const filaTitulos = tabla.createTHead().insertRow();
+    const th0 = document.createElement("th");
+    th0.textContent = "Aula";
+    filaTitulos.appendChild(th0);
+    for (let min = INI; min < FIN; min += 60) {
+      const th = document.createElement("th");
+      th.colSpan = 2;
+      th.textContent = hhmm(min);
+      filaTitulos.appendChild(th);
+    }
+    const cuerpo = tabla.createTBody();
+    aulas.forEach((a) => {
+      const tr = cuerpo.insertRow();
+      const th = document.createElement("th");
+      th.className = "aula-nombre";
+      th.textContent = a.nombre;
+      tr.appendChild(th);
+      let cursor = 0;   // próxima columna libre de esta fila
+      const rellenar = (hasta) => {
+        for (; cursor < hasta; cursor++) {
+          const td = tr.insertCell();
+          td.className = "libre" + (cursor % 2 === 0 ? " hora" : "");
+        }
+      };
+      ocup.filter((o) => o.aula === a.nombre).sort((x, y) => x.desde - y.desde).forEach((o) => {
+        let i0 = Math.max(Math.floor((o.desde - INI) / 30), 0);
+        const i1 = Math.min(Math.ceil((o.hasta - INI) / 30), pasos);
+        let choque = false;
+        if (i0 < cursor) { choque = true; i0 = cursor; }
+        if (i1 <= i0) return;
+        rellenar(i0);
+        const td = tr.insertCell();
+        td.colSpan = i1 - i0;
+        td.className = "ocupada" + (choque ? " choque" : "");
+        td.textContent = o.m.nombre;
+        td.title = `${o.m.nombre} — ${o.ctx.carrera.nombre}, ${o.ctx.anio.anio}° año. Cátedra: ${o.m.catedra || "sin cargar"}. ${hhmm(o.desde)} a ${hhmm(o.hasta)} hs`;
+        cursor = i1;
+      });
+      rellenar(pasos);
+    });
+    grilla.appendChild(tabla);
+
+    // Materias asignadas a aulas que no están en la lista de la sede
+    const registradas = new Set(aulas.map((a) => a.nombre));
+    const sinRegistrar = new Set();
+    ocupaciones(sede).forEach((o) => { if (!registradas.has(o.aula)) sinRegistrar.add(o.aula); });
+    if (sinRegistrar.size) $("oc-nota").textContent = `Hay materias asignadas a aulas que no están en la lista: ${[...sinRegistrar].join(", ")}.`;
+  }
+
+  function configurarAulas() {
+    $("btn-aulas").addEventListener("click", abrirOcupacion);
+    ["oc-dia", "oc-desde", "oc-hasta", "oc-cap"].forEach((id) => {
+      $(id).addEventListener("input", dibujarOcupacion);
+      $(id).addEventListener("change", dibujarOcupacion);
+    });
+    $("oc-cerrar").addEventListener("click", () => $("dlg-ocupacion").close());
+    $("oc-gestionar").addEventListener("click", abrirAulas);
+    $("aulas-agregar").addEventListener("click", () => { filasAulas.push({ original: "", nombre: "", capacidad: "" }); dibujarAulas(); });
+    $("aulas-cancelar").addEventListener("click", () => $("dlg-aulas").close());
+    $("aulas-guardar").addEventListener("click", guardarAulas);
   }
 
   /* =====================================================
@@ -980,6 +1405,8 @@
       const sedes = resultado.docs.map((d) => d.data());
       if (sedes.length > 0) {
         sedes.sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
+        // Sedes guardadas antes de existir las aulas no tienen esos campos
+        sedes.forEach((sd) => { sd.aulas = sd.aulas || []; sd.novedades = sd.novedades || []; sd.facultades = sd.facultades || []; });
         DATOS = { sedes: sedes };
         estadoBase = "ok";
       } else {
@@ -1149,6 +1576,7 @@
   $("pie-institucion").textContent = CONFIG.universidad;
   configurarLogin();
   configurarEdicion();
+  configurarAulas();
   configurarPanelTema();
   aplicarTema();
   $("novedades").innerHTML = '<p class="vacio">Cargando…</p>';
