@@ -3,30 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guía de cursada - UNPSJB</title>
+<title>Aulas - UNPSJB</title>
+<!-- Tipografía: Mulish (antes llamada Muli), la misma del sitio de la universidad (se descarga de Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&display=swap">
 <style>
   /* ===== ESTILOS (CSS): cómo se ve la página ===== */
   :root {
-    --azul: #1b3a6b;       /* color principal: encabezado, títulos y botones (lo cambia el panel 🎨) */
-    --dorado: #b8923a;     /* acento: sede activa y filetes de cada bloque */
+    --azul: #3b73ad;       /* color principal: menú, botones y cuadro de novedades (lo cambia el panel 🎨) */
+    --azul-oscuro: color-mix(in srgb, var(--azul) 68%, #000);   /* franja superior, sede activa y pie: sale del color principal */
+    --acento: #8cc0ec;     /* celeste de las líneas de cada bloque */
     --texto: #1f2933;
     --gris: #5f6b7a;
     --borde: #d5dbe3;
-    --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Tipografía de toda la página. Para cambiarla, editá solo esta línea y el link de Google Fonts de arriba */
+    --fuente: "Mulish", "Muli", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --serif: var(--fuente);   /* títulos */
+    --sans: var(--fuente);    /* textos */
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: var(--sans);
-    background-color: #eceff3;   /* el fondo lo maneja el JavaScript (ver TEMA) */
+    background-color: #ffffff;   /* el fondo lo maneja el JavaScript (ver TEMA) */
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     color: var(--texto);
     line-height: 1.55;
   }
-  :focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--azul-oscuro); outline-offset: 2px; }
+  .tab:focus-visible { outline-color: #fff; outline-offset: -4px; }
   .contenedor { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 
   /* ----- Barra de administración (solo se ve con sesión iniciada) ----- */
@@ -40,26 +48,27 @@
   }
   #barra-admin button:hover { background: rgba(255,255,255,.15); }
 
-  /* ----- Encabezado ----- */
-  header { background: var(--azul); color: #fff; }
-  .cabecera { padding-top: 28px; padding-bottom: 18px; }
-  .institucion { margin: 0; font-family: var(--serif); font-size: 1.05rem; opacity: .9; }
-  header h1 {
-    margin: 2px 0 4px; font-family: var(--serif); font-weight: 600;
-    font-size: 2.1rem; line-height: 1.15; letter-spacing: .01em;
-  }
-  .lema { margin: 0; font-size: .95rem; opacity: .85; }
+  /* ----- Encabezado (estructura parecida a la del sitio de la universidad) ----- */
+  header { background: #fff; }
+  .franja { background: var(--azul-oscuro); color: #fff; font-size: .85rem; }
+  .franja-int { display: flex; justify-content: flex-end; padding-top: 7px; padding-bottom: 7px; }
+  .franja a { color: #fff; text-decoration: none; }
+  .franja a:hover { text-decoration: underline; }
+  .marca-int { display: flex; align-items: center; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+  .marca-int img { height: 84px; width: auto; }
+  .institucion { margin: 0; font-size: .95rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--gris); }
+  header h1 { margin: 2px 0 0; font-weight: 700; font-size: 1.9rem; line-height: 1.15; color: var(--azul-oscuro); }
+  @media (max-width: 640px) { .marca-int img { height: 60px; } .institucion { font-size: .8rem; } }
 
-  /* Pestañas de sede */
-  .sedes-nav { border-top: 1px solid rgba(255,255,255,.2); }
-  .sedes { display: flex; gap: 4px; overflow-x: auto; min-height: 48px; }
+  /* Menú de sedes: banda azul con texto en mayúsculas, como el menú del sitio */
+  .sedes-nav { background: var(--azul); }
+  .sedes { display: flex; overflow-x: auto; min-height: 48px; }
   .tab {
-    background: none; border: none; border-bottom: 3px solid transparent;
-    color: rgba(255,255,255,.75); font: inherit; font-size: .95rem;
-    padding: 12px 16px; cursor: pointer; white-space: nowrap;
+    background: none; border: none; color: #fff; font: inherit; font-size: .88rem; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; padding: 16px 20px; cursor: pointer; white-space: nowrap;
   }
-  .tab:hover { color: #fff; }
-  .tab.activo { color: #fff; font-weight: 600; border-bottom-color: var(--dorado); }
+  .tab:hover { background: rgba(255,255,255,.14); }
+  .tab.activo { background: var(--azul-oscuro); }
 
   /* ----- Estructura de la página ----- */
   .layout { display: grid; gap: 20px; padding-top: 22px; padding-bottom: 28px; }
@@ -71,13 +80,13 @@
 
   /* Cada bloque es un panel blanco semitransparente: se lee bien sobre cualquier fondo */
   .panel {
-    background: rgba(255,255,255,.95);
+    background: #fff;
     border: 1px solid var(--borde);
-    border-top: 3px solid var(--dorado);
+    border-top: 3px solid var(--acento);
     border-radius: 2px;
     padding: 18px 20px 20px;
   }
-  h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 0 0 14px; color: var(--azul); }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 14px; color: var(--texto); }
 
   /* ----- Novedades ----- */
   .novedad { padding: 12px 0; border-bottom: 1px solid var(--borde); }
@@ -86,6 +95,13 @@
   .novedad time { display: block; font-size: .8rem; color: var(--gris); }
   .novedad strong { display: block; font-family: var(--serif); font-size: 1.05rem; margin: 2px 0; }
   .novedad span { font-size: .93rem; }
+  #bloque-novedades { background: var(--azul); border-color: var(--azul); border-top-color: var(--acento); color: #fff; }
+  #bloque-novedades h2 { color: #fff; }
+  .reloj { padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.3); }
+  .reloj-hora { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+  .reloj-fecha { font-size: .95rem; opacity: .92; margin-top: 2px; }
+  #bloque-novedades .novedad { border-bottom-color: rgba(255,255,255,.3); }
+  #bloque-novedades .novedad time, #bloque-novedades .vacio { color: rgba(255,255,255,.85); }
 
   /* ----- Selección: facultad, carrera y año ----- */
   .etiqueta { font-size: .9rem; font-weight: 600; color: var(--gris); margin: 18px 0 8px; }
@@ -127,7 +143,7 @@
   }
 
   /* ----- Pie ----- */
-  footer { background: var(--azul); color: rgba(255,255,255,.85); font-size: .85rem; padding: 18px 0; }
+  footer { background: var(--azul-oscuro); color: rgba(255,255,255,.85); font-size: .85rem; padding: 18px 0; }
   footer p { margin: 0; }
   footer .inst { font-family: var(--serif); color: #fff; }
   .link-boton {
@@ -138,7 +154,7 @@
 
   /* ----- Ventana de acceso ----- */
   dialog {
-    border: 1px solid var(--borde); border-top: 3px solid var(--dorado); border-radius: 2px;
+    border: 1px solid var(--borde); border-top: 3px solid var(--acento); border-radius: 2px;
     padding: 20px; width: min(360px, calc(100vw - 32px)); color: var(--texto); font-family: var(--sans);
   }
   dialog::backdrop { background: rgba(0,0,0,.5); }
@@ -173,7 +189,7 @@
   /* ----- Botón y panel de personalización 🎨 (solo admin) ----- */
   #btn-tema {
     display: none; position: fixed; right: 16px; bottom: 16px; z-index: 10;
-    width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--dorado);
+    width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--acento);
     background: var(--azul); color: #fff; font-size: 1.3rem; cursor: pointer;
     box-shadow: 0 2px 8px rgba(0,0,0,.35);
   }
@@ -181,7 +197,7 @@
   #panel-tema {
     position: fixed; right: 16px; bottom: 72px; z-index: 10;
     width: min(320px, calc(100vw - 32px)); max-height: 75vh; overflow-y: auto;
-    background: #fff; border: 1px solid var(--borde); border-top: 3px solid var(--dorado);
+    background: #fff; border: 1px solid var(--borde); border-top: 3px solid var(--acento);
     border-radius: 2px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.3);
   }
   #panel-tema[hidden] { display: none; }
@@ -209,10 +225,20 @@
 </div>
 
 <header>
-  <div class="contenedor cabecera">
-    <p class="institucion" id="institucion"></p>
-    <h1>Guía de cursada</h1>
-    <p class="lema">Materias, cátedras, aulas y horarios por sede</p>
+  <div class="franja">
+    <div class="contenedor franja-int">
+      <a href="https://www.unp.edu.ar" target="_blank" rel="noopener">Sitio de la universidad</a>
+    </div>
+  </div>
+  <div class="marca">
+    <div class="contenedor marca-int">
+      <!-- Si subís un archivo logo.png junto a index.html, aparece acá; si no existe, no se muestra nada -->
+      <img id="logo" src="logo.png" alt="" onerror="this.remove()">
+      <div>
+        <p class="institucion" id="institucion"></p>
+        <h1>Aulas</h1>
+      </div>
+    </div>
   </div>
   <div class="sedes-nav">
     <nav class="contenedor sedes" id="sedes" aria-label="Sedes"></nav>
@@ -222,6 +248,10 @@
 <main class="contenedor layout">
   <!-- Novedades de la sede elegida -->
   <section class="panel" id="bloque-novedades">
+    <div class="reloj" aria-label="Fecha y hora actual">
+      <div class="reloj-hora" id="reloj-hora"></div>
+      <div class="reloj-fecha" id="reloj-fecha"></div>
+    </div>
     <h2>Novedades</h2>
     <div class="herramientas" id="herr-novedades"></div>
     <div id="novedades"></div>
@@ -344,8 +374,8 @@
     universidad: "Universidad Nacional de la Patagonia San Juan Bosco",
     // TEMA por defecto (el admin puede cambiarlo y publicarlo desde el botón 🎨)
     tema: {
-      colorPrincipal: "#1b3a6b",
-      colorFondo: "#eceff3",
+      colorPrincipal: "#3b73ad",
+      colorFondo: "#ffffff",
       imagenFondo: "",
       oscurecer: 0.35
     }
@@ -1102,6 +1132,19 @@
   }
 
   /* ===== ARRANQUE ===== */
+  // Reloj: fecha y hora de Argentina, se actualiza solo
+  function actualizarReloj() {
+    const ahora = new Date();
+    const zona = "America/Argentina/Buenos_Aires";
+    const hora = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zona });
+    let fecha = ahora.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: zona });
+    fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+    $("reloj-hora").textContent = hora + " hs";
+    $("reloj-fecha").textContent = fecha;
+  }
+  actualizarReloj();
+  setInterval(actualizarReloj, 10000);
+
   $("institucion").textContent = CONFIG.universidad;
   $("pie-institucion").textContent = CONFIG.universidad;
   configurarLogin();
