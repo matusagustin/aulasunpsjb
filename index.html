@@ -195,6 +195,10 @@
   .nota-form { font-size: .82rem; color: var(--gris); margin: 4px 0 0; }
   .bloque-fila { border: 1px solid var(--borde); border-radius: 3px; padding: 10px; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   dialog .bloque-fila label { margin: 0; font-size: .8rem; }
+  .dias-check { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  dialog .dias-check label { display: flex; align-items: center; gap: 5px; font-size: .9rem; margin: 0; color: var(--texto); }
+  dialog .dias-check input { width: auto; }
+  .etiqueta-dias { grid-column: 1 / -1; font-size: .8rem; color: var(--gris); }
   .bloque-fila .quitar { grid-column: 1 / -1; justify-self: end; }
   .aula-fila { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; margin-top: 8px; align-items: center; }
   #dlg-ocupacion { width: min(1000px, calc(100vw - 24px)); max-height: 92vh; }
@@ -879,6 +883,7 @@
       const valores = {};
       camposActuales.forEach((c) => {
         valores[c.clave] = c.tipo === "bloques" ? editorBloques.leer() : $("f-" + c.clave).value.trim();
+        if (c.tipo === "bloques" && editorBloques.hayFilaSinDias()) valores.__sinDias = true;
       });
       const error = accionFormulario(valores);
       if (error) { $("form-error").textContent = error; return; }
@@ -1045,6 +1050,7 @@
 
   // Devuelve un texto de error para no guardar, o undefined si todo está bien
   function revisarMateria(v, materiaActual) {
+    if (v.__sinDias) return "Tildá al menos un día en cada horario, o quitá el horario que no uses.";
     const error = validarBloques(v.bloques);
     if (error) return error;
     const avisos = avisosDeChoque(v.bloques, materiaActual);
@@ -1148,12 +1154,19 @@
       return l;
     };
     function agregarFila(b) {
-      b = b || { dia: "Lunes", desde: "", hasta: "", aula: "" };
+      b = b || { dias: [], desde: "", hasta: "", aula: "" };
       const fila = document.createElement("div");
       fila.className = "bloque-fila";
-      const sDia = document.createElement("select");
-      DIAS.forEach((d) => sDia.add(new Option(d, d)));
-      sDia.value = DIAS.includes(b.dia) ? b.dia : "Lunes";
+      const cajaDias = document.createElement("div");
+      cajaDias.className = "dias-check";
+      const checks = DIAS.map((d) => {
+        const l = document.createElement("label");
+        const c = document.createElement("input");
+        c.type = "checkbox"; c.value = d; c.checked = (b.dias || []).includes(d);
+        l.append(c, d);
+        cajaDias.appendChild(l);
+        return c;
+      });
       const sAula = document.createElement("select");
       sAula.add(new Option("Sin aula asignada", ""));
       (b.aula && !aulas.includes(b.aula) ? [...aulas, b.aula] : aulas).forEach((a) => sAula.add(new Option(a, a)));
@@ -1164,19 +1177,36 @@
       iHasta.type = "time"; iHasta.required = true; iHasta.value = b.hasta || "";
       const quitar = crearMini("Quitar este horario", () => fila.remove(), true);
       quitar.classList.add("quitar");
-      fila.append(campo("Día", sDia), campo("Aula", sAula), campo("Desde", iDesde), campo("Hasta", iHasta), quitar);
-      fila._leer = () => ({ dia: sDia.value, aula: sAula.value, desde: iDesde.value, hasta: iHasta.value });
+      const etDias = document.createElement("div");
+      etDias.className = "etiqueta-dias";
+      etDias.textContent = "Días en que se dicta (tildá uno o más)";
+      const lAula = campo("Aula", sAula);
+      lAula.style.gridColumn = "1 / -1";
+      fila.append(etDias, cajaDias, lAula, campo("Desde", iDesde), campo("Hasta", iHasta), quitar);
+      fila._leer = () => checks.filter((c) => c.checked).map((c) => ({ dia: c.value, aula: sAula.value, desde: iDesde.value, hasta: iHasta.value }));
+      fila._sinDias = () => !checks.some((c) => c.checked);
       lista.appendChild(fila);
     }
-    el.appendChild(crearMini("+ Agregar día y horario", () => agregarFila()));
+    el.appendChild(crearMini("+ Agregar horario", () => agregarFila()));
     if (aulas.length === 0) {
       const n = document.createElement("p");
       n.className = "nota-form";
       n.textContent = 'Esta sede todavía no tiene aulas cargadas. Podés cargarlas en "Aulas y horarios libres" > "Gestionar aulas". Mientras tanto, la materia se guarda sin aula.';
       el.appendChild(n);
     }
-    iniciales.forEach((b) => agregarFila(b));
-    return { el, leer: () => [...lista.children].map((f) => f._leer()) };
+    // Agrupa los bloques que comparten horario y aula en una sola fila con varios días
+    const grupos = new Map();
+    iniciales.forEach((b) => {
+      const k = [b.desde, b.hasta, b.aula].join("|");
+      if (!grupos.has(k)) grupos.set(k, { dias: [], desde: b.desde, hasta: b.hasta, aula: b.aula });
+      grupos.get(k).dias.push(b.dia);
+    });
+    grupos.forEach((g) => agregarFila(g));
+    return {
+      el,
+      hayFilaSinDias: () => [...lista.children].some((f) => f._sinDias()),
+      leer: () => [...lista.children].flatMap((f) => f._leer())
+    };
   }
 
   // ----- Lista de aulas de la sede -----
