@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aulas - UNPSJB</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b73ad">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aulas">
 <!-- Tipografía: Mulish (antes llamada Muli), la misma del sitio de la universidad (se descarga de Google Fonts) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -434,6 +439,9 @@
     messagingSenderId: "1054954729881",
     appId: "1:1054954729881:web:dd72334125ddbeadede308"
   };
+
+  // Permite instalar la página como app en el celular
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
