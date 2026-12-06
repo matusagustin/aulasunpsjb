@@ -217,6 +217,10 @@
   table.grilla td.libre { border-left: 1px solid #f2f4f7; }
   table.grilla td.libre.hora { border-left-color: #d5dbe3; }
   table.grilla td.ocupada { background: var(--azul); color: #fff; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid #fff; }
+  table.grilla th, table.grilla td { height: 44px; }
+  table.grilla td.ocupada { line-height: 1.2; }
+  .g-materia { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+  .g-docente { font-weight: 400; opacity: .9; overflow: hidden; text-overflow: ellipsis; }
   table.grilla td.ocupada.choque { background: #b91c1c; }
   .leyenda { font-size: .8rem; color: var(--gris); margin: 8px 0 0; }
 
@@ -1043,7 +1047,7 @@
       if (!b.aula) return;
       ocup.filter((o) => o.aula === b.aula && o.dia === b.dia && aMin(b.desde) < o.hasta && o.desde < aMin(b.hasta))
         .forEach((o) => avisos.push(
-          `• ${b.aula}, ${b.dia} de ${b.desde} a ${b.hasta}: ya la usa "${o.m.nombre}" (${o.ctx.carrera.nombre}, ${o.ctx.anio.anio}° año) de ${hhmm(o.desde)} a ${hhmm(o.hasta)}.`));
+          `• ${b.aula}, ${b.dia} de ${b.desde} a ${b.hasta}: ya la usa "${o.m.nombre}"${o.m.catedra ? " - " + o.m.catedra : ""} (${o.ctx.carrera.nombre}, ${o.ctx.anio.anio}° año) de ${hhmm(o.desde)} a ${hhmm(o.hasta)}.`));
     });
     return avisos;
   }
@@ -1325,7 +1329,7 @@
         ocupadas.forEach(({ a, choques }) => {
           const p = document.createElement("p");
           p.className = "oc-ocupada";
-          p.textContent = `${a.nombre}: ` + choques.map((o) => `${o.m.nombre} (${hhmm(o.desde)} a ${hhmm(o.hasta)})`).join(", ");
+          p.textContent = `${a.nombre}: ` + choques.map((o) => `${o.m.nombre}${o.m.catedra ? " - " + o.m.catedra : ""} (${hhmm(o.desde)} a ${hhmm(o.hasta)})`).join(", ");
           res.appendChild(p);
         });
       }
@@ -1384,7 +1388,16 @@
         const td = tr.insertCell();
         td.colSpan = i1 - i0;
         td.className = "ocupada" + (choque ? " choque" : "");
-        td.textContent = o.m.nombre;
+        const l1 = document.createElement("div");
+        l1.className = "g-materia";
+        l1.textContent = o.m.nombre;
+        td.appendChild(l1);
+        if (o.m.catedra) {
+          const l2 = document.createElement("div");
+          l2.className = "g-docente";
+          l2.textContent = o.m.catedra;
+          td.appendChild(l2);
+        }
         td.title = `${o.m.nombre} — ${o.ctx.carrera.nombre}, ${o.ctx.anio.anio}° año. Cátedra: ${o.m.catedra || "sin cargar"}. ${hhmm(o.desde)} a ${hhmm(o.hasta)} hs`;
         cursor = i1;
       });
@@ -1475,6 +1488,8 @@
     document.body.classList.toggle("editando", editando());
     $("btn-modo").textContent = modoEdicion ? "Ver como alumno" : "Volver a editar";
     if (!editando()) $("panel-tema").hidden = true;
+    $("btn-aulas").hidden = !editando();   // las aulas y horarios libres son solo para el modo edición
+    if (!editando()) { $("dlg-ocupacion").close(); $("dlg-aulas").close(); }
     if (sedeElegida) actualizar();   // vuelve a dibujar con o sin botones de edición
   }
 
